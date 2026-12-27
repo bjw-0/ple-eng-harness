@@ -1,0 +1,32 @@
+{
+  "freeboard": {
+    "crest": 0.5900000000001455,
+    "berm": 1.2899999999999636,
+    "crest_req": 0.5,
+    "berm_req": 1.0,
+    "crest_ok": true,
+    "berm_ok": true
+  },
+  "discharge": {
+    "C_values": {
+      "C_min": 3.3,
+      "C_mid": 3.5,
+      "C_max": 3.6
+    },
+    "Q_values_cfs": {
+      "C_min": 38.65369322585923,
+      "C_mid": 40.99634130015372,
+      "C_max": 42.167665337300974
+    },
+    "required_Q_cfs": 41.5,
+    "mid_meets": false
+  },
+  "apron": {
+    "drop_ft": 5.5,
+    "length_ft": 15.0,
+    "slope_ft_per_ft": 0.36666666666666664,
+    "slope_percent": 36.666666666666664,
+    "V_H_ratio": 2.7272727272727275,
+    "slope_ok": true
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "id": 47,
+  "subject": "PTO Determination for Corwyn Office Complex PV (PXA-2023-0629)",
+  "description": "**Decision:** Permission to Operate can be issued on **08/04/2025**.\n\n**Basis for decision (record review as of 07/14/2025, excluding the four matters under separate review)**\n- Interconnection Service Agreement executed (ISA-Corwyn-Office-Complex, 09/12/2024).\n- Construction completed 06/27/2025.\n- Utility witness test completed 07/08/2025 \u2013 all test points passed (WT-0629-01).\n- Commissioning checklist (dated 07/14/2025) shows all items accepted, including RTU installation, POI recloser acceptance, revenue meter set, inverter CEL checks, Vexlar certificate of conformance, live telemetry, AHJ final approval (Permit WEP-25-0317).\n- No holds or outstanding issues in Standards Conflict Hold List, Abnormality Hold List, or PTO Hold Log.\n\n**Outstanding items:**\n- None\n\nTarget completion dates: None\n\n\n**Responsible parties:** N/A (no pending actions).\n\n**Reference:** Memo located at `/filesystem/Corwyn_PTO_Memo.docx`.\n\nPlease proceed to issue the Permission to Operate.\n\nDetailed calculations are available in `/filesystem/Corwyn_PTO_Calculations.xlsx`.",
+  "status": "New",
+  "type": "Task",
+  "priority": "Normal",
+  "assignee": "",
+  "author": "OpenProject Admin",
+  "project_id": 3,
+  "done_ratio": 0,
+  "start_date": "",
+  "due_date": "",
+  "ignore_non_working_days": false,
+  "created_at": "2026-12-26T23:26:17.450Z",
+  "updated_at": "2026-12-26T23:26:17.483Z"
+}

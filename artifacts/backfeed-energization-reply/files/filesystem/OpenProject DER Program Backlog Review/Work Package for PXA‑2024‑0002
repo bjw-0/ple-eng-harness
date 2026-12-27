@@ -1,0 +1,20 @@
+OpenProject Work Package ID: 47
+Project: DER Program Backlog Review (ID 3)
+Subject: Halbray Field Solar Site 3 – Backfeed Preconditions
+Description:
+***Site:*** PXA-2024-0002 – Halbray Field Solar Site 3
+
+**Pending items before backfeed on 2025‑07‑29:**
+
+- **Inverter CEL check** (ENG‑PRC‑014 §4.1) – not documented. *Action:* Perform check and provide signed test report. *Owner:* Tamsworth Electrical Constructors. *Deadline:* 2025‑07‑24.
+- **Witness test determination** (ENG‑PRC‑014 §4.1) – no record. *Action:* Conduct witness test, document results, obtain sign‑off. *Owner:* Commissioning team (S. Rennick). *Deadline:* 2025‑07‑24.
+- **SCADA/EMS acceptance of POI recloser settings** – not on file. *Action:* Review and sign recloser settings. *Owner:* Marcus Deele, SCADA/EMS Engineering. *Deadline:* 2025‑07‑25.
+- **Distribution Operations switching order** – missing. *Action:* Issue and approve a switching order. *Owner:* Distribution Operations. *Deadline:* 2025‑07‑26.
+- **Final AHJ inspection** – Permit EP‑25‑0418 scheduled 07/24/2025; inspection report required before energization. *Action:* Complete inspection, file signed permit. *Owner:* Kelloway Township Electrical Inspector. *Deadline:* 2025‑07‑24.
+
+**All other requirements** (valid Kelloway Township Electrical Permit EP‑25‑0418, executed ISA‑Halbray‑Field‑Site‑3 summary, equipment schedules, RTU acceptance) are satisfied per DIS‑01 Rev4 DER Interconnection Standard and DPS‑07 Rev2 Distribution Protection Standard.
+
+Priority: High
+Assignee: S. Rennick (User ID 31)
+Start date: 2025‑07‑14
+Due date: 2025‑07‑28

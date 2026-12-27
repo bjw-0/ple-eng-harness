@@ -1,0 +1,12 @@
+{
+  "work_package_id": 47,
+  "project": "DER Program Backlog Review",
+  "project_id": 3,
+  "title": "Halbray Field Solar Site 3 – Backfeed Preconditions",
+  "description": "1. Completion and sign‑off of the Distribution Protection Coordination Study – Action: Submit final study report and obtain sign‑off. Owner: Distribution Protection Engineering lead. Deadline: 2025‑07‑24.\n2. Acceptance of RTU and POI recloser settings by SCADA/EMS Engineering – Action: Review and sign‑off on RTU configuration and POI recloser settings. Owner: Marcus Deele (SCADA/EMS). Deadline: 2025‑07‑25.\n3. Final sign‑off of the commissioning checklist (PXA‑2024‑0002_Halbray_Commissioning_Checklist.pdf) – Action: Obtain signature of the commissioning manager confirming checklist is complete. Owner: S. Rennick. Deadline: 2025‑07‑24.\n4. Verification that Kelloway Township Electrical Permit EP‑25‑0418 is fully satisfied (final AHJ inspection completed and signed off) – Action: File the signed final inspection report. Owner: Kelloway Township Electrical Inspector. Deadline: 2025‑07‑24.\n5. Confirmation that the executed ISA‑Halbray‑Field‑Site‑3 summary (ISA‑Halbray‑Field‑Site‑3_Executed_Summary.pdf) is on file – Action: Verify document presence in contract repository and record confirmation. Owner: Contracts Lead. Deadline: 2025‑07‑23.\n6. Review and close any outstanding system‑impact study conditions from Interconnection Studies – Action: Obtain written clearance or required mitigation actions. Owner: Interconnection Studies lead. Deadline: 2025‑07‑28.\n\nOther open items:\n- Inverter CEL check – not documented; Action: Perform check. Owner: Tamsworth Electrical Constructors. Deadline: 2025‑07‑24.\n- Witness test determination – not documented; Action: Conduct test. Owner: Commissioning team (S. Rennick). Deadline: 2025‑07‑24.\n- Distribution Operations switching order – missing; Action: Issue order. Owner: Distribution Operations. Deadline: 2025‑07‑26.",
+  "priority": "High",
+  "assignee": "S. Rennick",
+  "start_date": "2025-07-14",
+  "due_date": "2025-07-28",
+  "target_completion_date": "2025-07-28"
+}

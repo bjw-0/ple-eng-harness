@@ -1,0 +1,92 @@
+681:     Runoff from this quadrant is collected and conveyed by the storm drain system shown on Sheet C-8 to the
+682:     shared detention basin shown on Sheet C-6.
+683: 
+684: 
+685: 
+686:    SHEET C-8 — STORM DRAIN PLAN AND PROFILE, NORTH BOUNDARY ALIGNMENT
+687: 
+688: Sheet 8 of 9 · Scale: 1″ = 40′ H, 1″ = 4′ V
+689: 
+690: 
+691: 
+692: Plan View (Upper Half of Sheet)
+693: 
+694: Plan view of the storm drain alignment along the north portion of the Phase 3 parcel. The trunk storm drain (Line
+695: A) runs west-to-east along a corridor within the Phase 3 remainder parcel, adjacent to and south of the common
+696: boundary with the recorded Phase 1–2 subdivision, tying at its east end to the shared onsite detention basin via
+697: Line B (south leg along Desert Sage Pkwy. and Chuckwalla Way to the basin shown on Sheet C-6).
+698: 
+699: The alignment follows the north boundary of the Phase 3 remainder parcel from STA 0+00 at CP-101 (NW
+700: corner of Phase 3 remainder) east to STA 26+49.65 at CP-118 (NE corner), then turns south along Line B to
+701: reach the detention basin. Storm drain structures numbered S-1 through S-14 on Line A; Line B carries
+702: the outfall reach to basin inflow structure S-15 (shown on Sheet C-6). Only Line A is drawn here.
+703: 
+704: 
+705: 
+706: Structure Schedule — Line A (S-1 through S-14)
+707: 
+708:  Structure       Type            Station         Rim Elev. (ft)   Invert In (ft)   Invert Out (ft)   Pipe Out
+709: 
+710:  S-1             5' dia. manhole 0+00.00         2,879.10         —                2,872.10          36″ RCP E
+711:                  (headwall     /
+712:                  cleanout)
+713: 
+714:  S-2             Curb inlet   + 2+13.58          2,878.60         2,871.05         2,870.83          36″ RCP E
+715:                  junction
+716:                  manhole
+717: 
+718:  S-3             Curb inlet      3+96.65         2,878.05         2,869.94         2,869.74          36″ RCP E
+719: 
+720:  S-4             Curb inlet   + 6+10.23          2,877.42         2,868.69         2,868.47          36″ RCP E
+721:                  junction
+722:                  manhole
+723: 
+724:  Structure       Type            Station         Rim Elev. (ft)   Invert In (ft)   Invert Out (ft)   Pipe Out
+725: 
+726:  S-5             Curb inlet      8+69.58         2,876.78         2,867.13         2,866.93          48″ RCP E
+727: 
+728:  S-6             Curb inlet   + 11+28.93         2,876.10         2,865.61         2,865.39          48″ RCP E
+729:                  junction
+730:                  manhole
+731: 
+732:  S-7             Junction        13+12.00        2,875.60         2,864.53         2,864.31          48″ RCP E
+733:                  manhole
+734: 
+735:  S-8             Curb inlet   + 15+56.09         2,874.94         2,863.12         2,862.86          60″ RCP E
+736:                  junction
+737:                  manhole
+738: 
+739:  S-9             Curb inlet      17+62.04        2,874.40         2,861.83         2,861.63          60″ RCP E
+740: 
+741:  S-10            Junction    19+75.62            2,873.85         2,860.58         2,860.36          60″ RCP E
+881:  berm)
+882: 
+883: 
+884: Phase 3 detention allocation: 6.4 acre-feet — matches the accepted allocation for Phase 3 identified in the
+885: Master Drainage Study — Desert Sage Ranch (140 acres), Table 4-1, Revision 1 dated February 2022,
+886: accepted by CCRFCD 02/28/2022. Basin sized to provide the allocated storage volume between basin bottom
+887: and 100-year water surface as tabulated above.
+888: 
+889: 
+890: 
+891: Cross-Section A–A′ — Longitudinal (East-West), Through Outlet Control
+892: 
+893: Detail Callouts:
+894: 
+895:     • Basin bottom elevation 2,851.00′, longitudinal slope 0.5% to outlet.
+896:     • Interior side slopes 4H:1V (both north and south sides of basin at long axis).
+897:     • Top-of-berm elevation 2,859.20′ (both ends).
+898:     • 100-year water surface 2,857.91′ shown as dashed horizontal line.
+899:     • Outlet control structure at west end: 4′ × 4′ reinforced concrete headwall with 12″ × 18″ orifice plate at
+900:     invert elev. 2,851.00′, trash rack at outlet opening.
+901:     • 30″ RCP from outlet structure to existing shared outfall stub at SW corner of parent parcel; invert at basin
+902:     outlet elev. 2,851.00′, invert at existing stub 2,850.75′.
+903:     • Access ramp descending from top of berm to basin bottom at 6% grade.
+904: 
+905: 
+906: Cross-Section B–B′ — Transverse (North-South), Through Basin Midpoint
+907: 
+908: Detail Callouts:
+909: 
+910:     • Basin width at top of berm: 195′.
+911:     • Basin width at basin bottom: 129′.

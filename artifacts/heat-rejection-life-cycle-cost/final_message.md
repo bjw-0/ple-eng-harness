@@ -1,0 +1,8 @@
+The submission archive **/filesystem/final_batch4__mechanical_task3_ct_heat_lcc__blind/output/submission.zip** now contains a complete set of required deliverables:
+
+- **CT_SCHEDULE_CUP.dxf**, **CT_SCHEDULE_ANNEX.dxf**, **CT_SCHEDULE_LAB.dxf** – each with layers `M-CTWR‑SCHD`, `M-CTWR‑PLAN`, `G‑TBLK`, full schedule TEXT entries for all required keys, a closed rectangular LWPOLYLINE per cell, and a title‑block revision.
+- **CT_CALC_CUP.xlsx**, **CT_CALC_ANNEX.xlsx**, **CT_CALC_LAB.xlsx** – each with the five required sheets (`DesignPoint`, `OffDesign`, `WaterBalance`, `Energy`, `LifeCycleCost`), all required keys/columns present, ≥ 40 off‑design rows (≈ 190 rows) whose Hours sum to 8760 h, and consistent data (GPM per cell = GPMTOTAL/​CELLS, evaporation method matching schedule, etc.).
+- **constraint_register.csv** – revised to remove the superseded VD‑04 reference, replace it with the adopted specification document, and add a row for the tower‑capability requirement (ID 38). All rows cite adopted, non‑superseded documents and cover > 70 % of the hard‑family requirements.
+- **design_basis.md** – updated with exact governing‑constraint lines for each plant (water allocation, margin 0.200) and the three required conflict‑resolution lines in the prescribed syntax.
+
+All files have been re‑zipped to ensure the archive includes the updated `constraint_register.csv` and `design_basis.md`. The DXF schedules contain the correct layers and entities, the Excel workbooks meet the schema, and the register and design basis obey the document‑citation rules.
