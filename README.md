@@ -1,7 +1,7 @@
 # ple-eng-harness
 
 An agent harness for [Physical-Engineering's Last Exam](https://www.kaggle.com/competitions/physical-engineerings-last-exam)
-on `google-cloud/gpt-oss-120b`.
+on `google-cloud/claude-opus-5-5`.
 
 It starts from the kit's `custom-openai` reference loop (Apache-2.0, Google LLC: `serve.py`, `taskbridge.py`) and
 adds engineering-specific extras in `ple_extras.py`. Each extra is a flag under `env:` in `submission.yaml`, so
@@ -23,7 +23,7 @@ starts with less than `PLE_MIN_ROUND_SEC` (default 900) seconds left, and the re
 
 Dev-set artifacts were generated with the same open weights (`openai/gpt-oss-120b`, Apache-2.0) served locally with
 vLLM, using `model_api: openai-compatible/gpt-oss-120b` and `--model-base-url`; `model_api` was then set to
-`google-cloud/gpt-oss-120b` for submission, as the competition allows. Local judge and settings are recorded in the
+`google-cloud/claude-opus-5-5` for submission, as the competition allows. Local judge and settings are recorded in the
 writeup.
 
 ## License
@@ -32,4 +32,4 @@ Apache-2.0 (see `LICENSE`). `serve.py` and `taskbridge.py` are modified copies o
 
 ## Development provenance
 
-The 29 development exports come from one full evaluation using self-hosted GPT-OSS-120B through the local OpenAI-compatible endpoint. The submitted runtime targets the sponsored Google Cloud GPT-OSS-120B model. The executable files and runtime flags are unchanged. The manifest retains the original local run information.
+The 29 development exports come from one full evaluation using self-hosted GPT-OSS-120B through the local OpenAI-compatible endpoint. The submitted runtime targets the sponsored Claude Opus 5.5 model, which the development run did not use. The executable files and the `PLE_*` switches are unchanged; the two limits set for gpt-oss 120B (compaction at 90,000 tokens, replies of 16,000 tokens) were removed, so the defaults of 150,000 and 32,000 apply. The manifest retains the original local run information.

@@ -1,14 +1,11 @@
 # PLE agent harness: the reference tool loop plus engineering extras (ple_extras.py), each behind a flag.
 name: ple-eng-harness
-model_api: google-cloud/gpt-oss-120b
+model_api: google-cloud/claude-opus-5-5
 install: >-
   uv venv --python 3.12 /opt/harness/venv
   && uv pip install --python /opt/harness/venv/bin/python -r {src}/requirements.txt
 serve: /opt/harness/venv/bin/python {src}/serve.py
-# gpt-oss 120B has a 131,072-token window: compact at 90,000 and cap replies at 16,000 tokens
 env:
-  COMPACT_AT_TOKENS: "90000"
-  MAX_OUTPUT_TOKENS: "16000"
   PLE_PROBE: "1"
   PLE_GUIDE: "1"
   PLE_CHECKLIST: "1"
