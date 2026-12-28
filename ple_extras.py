@@ -16,12 +16,16 @@ flag at a time:
   PLE_LENSES=1     with PLE_VERIFY=N: rotate the check through several lenses (requirements, independent recalculation
                    with tools, inputs and codes, files) and accept only when every lens in a row finds nothing, or
                    after N rounds. Without it the first PASS ends the run.
+  PLE_PICTURES=1   read_file shows png, jpeg, gif and webp files to the model as pictures (needs a model that sees)
+  PLE_GUIDE=2      a shorter workflow section instead of the first one
 
 Every extra fails open: if a probe, a checklist call or a review errors, the run continues as the plain loop.
 """
 
 from __future__ import annotations
 
+import base64
+import io
 import json
 import os
 import re
@@ -44,6 +48,13 @@ VERIFY = flag("PLE_VERIFY")
 LENSES_ON = flag("PLE_LENSES")
 # no gate or review round starts with less than this many seconds left
 MIN_ROUND_SEC = flag("PLE_MIN_ROUND_SEC", "900")
+PICTURES = flag("PLE_PICTURES")
+# Claude refuses a side above 2000 pixels once a request holds more than 20 pictures, and very large requests
+PICTURE_SIDE = flag("PLE_PICTURE_SIDE", "2000")
+PICTURE_BYTES = 400_000  # aim per picture, before base64
+PICTURES_MAX = 60  # pictures in one request
+PICTURES_CHARS = 18_000_000  # base64 characters in one request
+PICTURE_TOKENS = 4000  # what one full-size picture counts for in the context estimate
 MARKER = "/tmp/.ple_start_marker"
 
 GUIDE_TEXT = """
@@ -64,6 +75,99 @@ it. A missing or unreadable deliverable scores zero; an imperfect one gets parti
 constraint against your numbers, and fix what fails. Do not stop while time remains and something can still be \
 improved.
 Never end your turn with a plan or a question: there is no one to answer. Act with the tools."""
+
+GUIDE_LEAN = """
+
+You are the engineer of record for one piece of work. Someone will build, file or sign from what you hand over, and a \
+specialist will check it line by line.
+
+Read everything first.
+- Write every required deliverable (path, name, format), every acceptance rule and every limit into \
+/tmp/work/requirements.md, with the place you found it. Rules also hide in standards, templates, schedules and notes on \
+drawings.
+- Open every input that bears on the task.
+- When two sources disagree, write down which one governs and why (latest revision, stated order of precedence, stricter \
+code). Never average them silently.
+
+Decide like a senior engineer.
+- Before you calculate, say what the answer should roughly be and what controls it. If the result lands elsewhere, find \
+out why before you go on.
+- Where there is a real choice (layout, system, method), sketch two or three different concepts, test each against the \
+hard constraints with a quick script, and develop the best one.
+- Where a program can check the work, write the checker first, then use search or a solver to satisfy it with margin.
+
+Make it hold up.
+- Every number in a deliverable comes from an input you can name (file, page, cell) or from a calculation you ran. No \
+placeholders. If you must assume a value, say so and say why.
+- Write the deliverables early, at the exact path, name and format, and improve them. Open each one the way its receiver \
+will: parse it with a fresh program, unpack it, load it, render it and look at it.
+- Raise what the receiver needs to know even if nobody asked: missing or expired records, conflicts between documents, \
+superseded revisions, values outside limits, assumptions that control the result, what you could not verify, and who has \
+to do what next. Give each with its source and its consequence. Leave out what changes no decision.
+
+Spend effort where it decides the outcome. Keep tool output short. Do not reread what you have noted. Do not narrate \
+routine steps. Never end your turn with a plan or a question: there is no one to answer.
+
+End with a complete final message that stands on its own: what you delivered and where, the results with units, what \
+governs, the findings above, the assumptions, and what remains open."""
+
+PICTURE_TEXT = f"""
+
+You can see pictures: read_file shows png, jpeg, gif and webp files. Turn each drawing, and each PDF page that is not \
+plain text, into a PNG with a long side of 1600 to {PICTURE_SIDE} pixels and look at it; crop and enlarge dense areas. \
+Text extraction misses dimensions, symbols and revision marks."""
+
+PICTURE_MAGIC = (b"\x89PNG", b"\xff\xd8\xff", b"GIF8")
+
+
+def is_picture(data: bytes) -> bool:
+  return data.startswith(PICTURE_MAGIC) or (data[:4] == b"RIFF" and data[8:12] == b"WEBP")
+
+
+def picture_part(data: bytes) -> tuple[dict[str, Any], str]:
+  """The message part that shows a picture, and its size in words. Raises ValueError if it cannot be shown."""
+  from PIL import Image  # only needed with PLE_PICTURES
+
+  try:
+    im = Image.open(io.BytesIO(data))
+    was = im.size
+    if im.mode not in ("RGB", "L"):
+      im = im.convert("RGBA")
+      im = Image.alpha_composite(Image.new("RGBA", im.size, "white"), im).convert("RGB")
+    im.thumbnail((PICTURE_SIDE, PICTURE_SIDE), Image.LANCZOS)
+    out, mime = io.BytesIO(), "image/png"
+    im.save(out, "PNG", optimize=True)
+    for quality in (88, 75, 60):
+      if out.tell() <= PICTURE_BYTES:
+        break
+      out, mime = io.BytesIO(), "image/jpeg"
+      im.save(out, "JPEG", quality=quality)
+  except Exception as exc:  # damaged, or above Pillow's pixel limit
+    raise ValueError(f"the picture cannot be shown ({type(exc).__name__}: {exc}); convert or crop it with bash") from exc
+  size = f"{was[0]} x {was[1]} pixels" + (f", shown at {im.size[0]} x {im.size[1]}" if im.size != was else "")
+  url = f"data:{mime};base64,{base64.b64encode(out.getvalue()).decode()}"
+  return {"type": "image_url", "image_url": {"url": url}}, size
+
+
+def picture_parts(message: dict[str, Any]) -> list[dict[str, Any]]:
+  content = message.get("content")
+  return [p for p in content if p.get("type") == "image_url"] if isinstance(content, list) else []
+
+
+def without_pictures(message: dict[str, Any]) -> None:
+  """Replaces a message's pictures by a note; its text names the files, so they can be opened again."""
+  words = " ".join(p.get("text", "") for p in message["content"] if p.get("type") == "text")
+  message["content"] = words + " [removed to save context; open again with read_file if needed]"
+
+
+def message_chars(message: dict[str, Any]) -> int:
+  """JSON characters of a message, with each picture counted by its tokens and not by its base64 text."""
+  pics = picture_parts(message)
+  m = {k: v for k, v in message.items() if k != "output_items"}
+  if pics:
+    m["content"] = [p for p in message["content"] if p.get("type") != "image_url"]
+  return len(json.dumps(m)) + 4 * PICTURE_TOKENS * len(pics)
+
 
 PROBE_SCRIPT = r"""
 echo "### files under @WORKDIR@ (depth 3, first 200)"

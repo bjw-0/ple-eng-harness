@@ -11,9 +11,11 @@ each one can be switched off for an ablation:
 |---|---|
 | `PLE_PROBE=1` | Inspects the task container once (file tree, programs, Python libraries) and appends it to the task prompt, so the model does not spend turns discovering its tools |
 | `PLE_GUIDE=1` | Adds a licensed-engineer workflow to the system prompt: requirements and hard constraints first, values from project files, calculations as scripts with units, solvers for optimisation, deliver early, check before issue |
+| `PLE_GUIDE=2` | A shorter workflow instead: write down every requirement and rule, settle conflicting sources, sketch alternatives, write the checker first, report what the receiver must know |
 | `PLE_CHECKLIST=1` | One tool-free call turns the task into a JSON deliverable checklist (paths, formats, required contents, hard constraints) plus a short plan, pinned at the top of the context so it survives compaction |
 | `PLE_GATE=N` | When the model says it is done, the harness checks that every checklist path exists, is non-empty and was written during the task; if not, the model is sent back (up to N times) |
 | `PLE_VERIFY=N` | Then a reviewer call with a fresh context reads the deliverables' text (docx, xlsx, pdf, csv, ...) against the task and lists material defects; the model is sent back with them (up to N times) |
+| `PLE_PICTURES=1` | `read_file` shows png, jpeg, gif and webp files to the model as pictures, scaled to 2,000 pixels a side; old ones are dropped with old tool results, and a server that refuses pictures gets none |
 
 All extras fail open: if one errors, the run continues as the plain reference loop. No gate or review round
 starts with less than `PLE_MIN_ROUND_SEC` (default 900) seconds left, and the reference loop's deadline handling

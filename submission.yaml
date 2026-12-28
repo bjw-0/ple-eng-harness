@@ -7,8 +7,10 @@ install: >-
 serve: /opt/harness/venv/bin/python {src}/serve.py
 env:
   PLE_PROBE: "1"
-  PLE_GUIDE: "1"
+  PLE_GUIDE: "2"
   PLE_CHECKLIST: "1"
   PLE_GATE: "3"
-  PLE_VERIFY: "8"
-  PLE_LENSES: "1"
+  PLE_VERIFY: "0"
+  PLE_LENSES: "0"
+  PLE_PICTURES: "1"
+  REASONING_EFFORT: "high"

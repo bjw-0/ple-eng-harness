@@ -207,7 +207,8 @@ TOOLS = [
     ),
     tool(
         "read_file",
-        "Read a text file from the task container.",
+        "Read a text file from the task container."
+        + (" png, jpeg, gif and webp files are shown as pictures." if px.PICTURES else ""),
         ["path"],
         path={"type": "string"},
     ),
@@ -482,6 +483,12 @@ def marked(messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
               "text": content,
               "cache_control": {"type": "ephemeral"},
           }],
+      }
+    elif isinstance(content, list) and content:  # pictures: mark the last part
+      out[i] = {
+          **m,
+          "content": content[:-1]
+          + [{**content[-1], "cache_control": {"type": "ephemeral"}}],
       }
     else:
       out[i] = {**m, "cache_control": {"type": "ephemeral"}}
@@ -817,6 +824,9 @@ class Agent:
     self.token_limit = "max_completion_tokens"
     # empty once an endpoint refuses it
     self.effort = {"reasoning_effort": EFFORT}
+    # pictures read in this turn; shown while the endpoint takes them
+    self.pictures: list[tuple[str, dict[str, Any]]] = []
+    self.pictures_on = bool(px.PICTURES)
     # whether calls go to the Responses API rather than Chat Completions
     self.responses = MODEL.lower().startswith(RESPONSES_MODELS)
     self.finish_margin = FINISH_MARGIN_SEC
@@ -848,7 +858,11 @@ class Agent:
         {"role": "user", "content": self.session.instruction},
     ]
     if px.GUIDE:
-      self.messages[0]["content"] += px.GUIDE_TEXT
+      self.messages[0]["content"] += (
+          px.GUIDE_LEAN if px.GUIDE == 2 else px.GUIDE_TEXT
+      )
+    if self.pictures_on:
+      self.messages[0]["content"] += px.PICTURE_TEXT
     await self.prepare()
     # head: the text of an answer cut off at the output limit
     nudges, head = 0, ""
@@ -922,8 +936,43 @@ class Agent:
       left = self.session.time_left()
       if left is not None:
         self.messages[-1]["content"] += f"\n[{int(left // 60)} minutes left]"
+      self.show_pictures()
       if self.prompt_tokens > self.compact_at():
         await self.compact()
+
+  def show_pictures(self) -> None:
+    """Adds the pictures read in this turn as one message after its results."""
+    new, self.pictures = self.pictures, []
+    if not new or not self.pictures_on:
+      return
+    names = ", ".join(name for name, _ in new)
+    text = f"Pictures from read_file, in order: {names}"
+    self.messages.append({
+        "role": "user",
+        "content": [part for _, part in new] + [{"type": "text", "text": text}],
+    })
+    shown = [m for m in self.messages if px.picture_parts(m)]
+    parts = [p for m in shown for p in px.picture_parts(m)]
+    if len(shown) > 1 and (
+        len(parts) > px.PICTURES_MAX
+        or sum(len(p["image_url"]["url"]) for p in parts) > px.PICTURES_CHARS
+    ):
+      # the older half goes at once: each removal ends the cached prefix
+      for m in shown[: len(shown) // 2]:
+        px.without_pictures(m)
+
+  def drop_pictures(self) -> bool:
+    """After a refused request: takes every picture out and shows no more."""
+    shown = [m for m in self.messages if px.picture_parts(m)]
+    for m in shown:
+      px.without_pictures(m)
+    if shown:
+      self.pictures_on = False
+      shown[-1]["content"] += (
+          " The model server refuses pictures: get what you need from them with"
+          " programs in the container."
+      )
+    return bool(shown)
 
   async def side_call(
       self, messages: list[dict[str, Any]], tries: int = 2
@@ -1336,12 +1385,14 @@ class Agent:
           await self.compact(force=True)
           or (not measured and self.output_limit() < sent)
           or self.cut_unread()
+          or self.drop_pictures()
       )
     return (
         self.use_responses(error)
         or self.use_max_tokens(error)
         or self.drop_effort(error)
         or self.shrink_output(error)
+        or self.drop_pictures()
     )
 
   def use_responses(self, error: str) -> bool:
@@ -1496,7 +1547,7 @@ class Agent:
     """
     return (
         sum(
-            len(json.dumps({k: v for k, v in m.items() if k != "output_items"}))
+            px.message_chars(m)
             for m in self.messages
         )
         // 4
@@ -1784,6 +1835,10 @@ class Agent:
       Decoded file contents, or a notice if the file is binary or empty.
     """
     data = await self.session.read_file(self.path(path))
+    if self.pictures_on and px.is_picture(data):
+      part, size = await asyncio.to_thread(px.picture_part, data)
+      self.pictures.append((path, part))
+      return f"{path}: picture, {size}. It follows the tool results."
     if b"\0" in data[:8192]:
       return (
           f"{path} is a binary file ({len(data)} bytes); inspect it with bash"
@@ -1886,6 +1941,11 @@ class Agent:
             " ...]"
         )
         cuts.append(n)
+    shown = [m for m in self.messages if px.picture_parts(m)]
+    for m in shown if force else shown[:-3]:
+      if m is not self.messages[-1]:  # the newest has not been seen yet
+        px.without_pictures(m)
+        cuts.append(m)
     if cuts:
       await self.session.log(f"context: cut {len(cuts)} old tool results")
       self.prompt_tokens = self.estimate_prompt_tokens()
