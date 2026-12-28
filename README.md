@@ -29,6 +29,11 @@ vLLM, using `model_api: openai-compatible/gpt-oss-120b` and `--model-base-url`; 
 `google-cloud/claude-opus-5-5` for submission, as the competition allows. Local judge and settings are recorded in the
 writeup.
 
+Application data that belongs to the dev dataset, and the run logs, are left out of `artifacts/`, because the dataset's terms
+do not allow reposting it. The kit therefore reports a difference from the export for four tasks. Regraded locally, three
+of them score as before; `solar-witness-test-package` scores 0, because its grader reads the omitted project database.
+`manifest.json` is as the kit wrote it.
+
 ## License
 
 Apache-2.0 (see `LICENSE`). `serve.py` and `taskbridge.py` are modified copies of the kit's samples.

@@ -3,3 +3,8 @@
 __pycache__/
 *.pyc
 runs/
+
+# application data of the gated dev dataset and run logs that quote it: never publish
+.apps_data/
+db_diff.log
+trajectory.json
