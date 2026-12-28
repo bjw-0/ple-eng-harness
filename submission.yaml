@@ -13,4 +13,5 @@ env:
   PLE_VERIFY: "0"
   PLE_LENSES: "0"
   PLE_PICTURES: "1"
+  PLE_CHECKER: "1"
   REASONING_EFFORT: "high"

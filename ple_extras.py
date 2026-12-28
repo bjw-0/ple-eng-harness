@@ -17,6 +17,8 @@ flag at a time:
                    with tools, inputs and codes, files) and accept only when every lens in a row finds nothing, or
                    after N rounds. Without it the first PASS ends the run.
   PLE_PICTURES=1   read_file shows png, jpeg, gif and webp files to the model as pictures (needs a model that sees)
+  PLE_CHECKER=N    when the work is done, a checker with a fresh context and the same tools opens the files, recalculates and
+                   reports defects; the model repairs them (up to N times)
   PLE_GUIDE=2      a shorter workflow section instead of the first one
 
 Every extra fails open: if a probe, a checklist call or a review errors, the run continues as the plain loop.
@@ -48,6 +50,9 @@ VERIFY = flag("PLE_VERIFY")
 LENSES_ON = flag("PLE_LENSES")
 # no gate or review round starts with less than this many seconds left
 MIN_ROUND_SEC = flag("PLE_MIN_ROUND_SEC", "900")
+CHECKER = flag("PLE_CHECKER")
+CHECK_MIN_SEC = flag("PLE_CHECK_MIN_SEC", "2400")  # no check starts with less time left
+REPAIR_SEC = 900  # kept for the repair
 PICTURES = flag("PLE_PICTURES")
 # Claude refuses a side above 2000 pixels once a request holds more than 20 pictures, and very large requests
 PICTURE_SIDE = flag("PLE_PICTURE_SIDE", "2000")
@@ -118,6 +123,52 @@ PICTURE_TEXT = f"""
 You can see pictures: read_file shows png, jpeg, gif and webp files. Turn each drawing, and each PDF page that is not \
 plain text, into a PNG with a long side of 1600 to {PICTURE_SIDE} pixels and look at it; crop and enlarge dense areas. \
 Text extraction misses dimensions, symbols and revision marks."""
+
+CHECKER_SYSTEM = """You are the independent checker of a colleague's finished engineering work. You have not seen how it was done. The files are in a remote Linux container without internet; you reach it only through your tools: bash (every call starts in {workdir}), read_file, write_file, edit_file. Never change an input or a deliverable. Put scratch files in /tmp/check."""
+
+CHECKER_TASK = """THE TASK YOUR COLLEAGUE WAS GIVEN
+<<<
+{instruction}
+>>>
+
+FILES THEY CREATED OR CHANGED
+{files}
+
+THEIR FINAL MESSAGE
+<<<
+{message}
+>>>
+
+Check the package.
+1. Open every deliverable the way its receiver will: exact path, name and format, parsed or rendered by a fresh program.
+2. Recalculate the two or three results that decide the outcome from the source files, by a route of your own.
+3. Go through the task's requirements one by one, including those in the input documents and on the drawings.
+4. Apply every pass/fail limit literally. A result that passes only through an exception or assumption the task does not state is a defect, even when the colleague disclosed it.
+5. Ask what a specialist would expect to read here and does not: conflicts between documents, missing or expired records, limits exceeded, assumptions that control the result, what has to happen next.
+
+Answer with JSON only, no other text:
+{{"checked": [{{"what": "...", "how": "file and page, or command", "result": "ok or wrong or missing"}}], "defects": [{{"kind": "wrong or missing or format", "where": "file and place", "problem": "...", "evidence": "source, page, or the numbers you computed", "fix": "..."}}]}}
+List at least five entries under "checked". Under "defects" list at most ten, the most costly first, and only those that would change a specialist's verdict. No remarks on style. An empty list of defects is a good answer if the checks support it."""
+
+REPAIR = """An independent checker went over your package and reported this:
+
+{defects}
+
+Look at each point yourself in the sources first. Where it is right, fix it everywhere it appears, so that files and message agree. Where it is wrong, leave your work as it is. Do not shorten or drop correct content. Then run your own checks again and open every file you changed.
+
+End with the complete final message, as if it were the first one. Do not mention the check."""
+
+
+def check_report(text: str) -> tuple[list[Any], list[Any]] | None:
+  """(checked, defects) from the checker's JSON answer, or None if it is no usable report."""
+  m = re.search(r"\{.*\}", text or "", re.S)
+  try:
+    d = json.loads(m[0]) if m else {}
+  except ValueError:
+    return None
+  checked, defects = d.get("checked"), d.get("defects")
+  return (checked, defects) if isinstance(checked, list) and checked and isinstance(defects, list) else None
+
 
 PICTURE_MAGIC = (b"\x89PNG", b"\xff\xd8\xff", b"GIF8")
 

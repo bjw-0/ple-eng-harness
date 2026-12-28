@@ -805,6 +805,21 @@ class StreamCut(openai.OpenAIError):  # pylint: disable=g-bad-exception-name
   """
 
 
+class CheckSession:
+  """The task session as the checker sees it: its own answer, and time that leaves room for the repair."""
+
+  def __init__(self, session: taskbridge.Session):
+    self._session = session
+    self.final_message = ""
+
+  def __getattr__(self, name: str) -> Any:
+    return getattr(self._session, name)
+
+  def time_left(self) -> float | None:
+    left = self._session.time_left()
+    return None if left is None else left - px.REPAIR_SEC
+
+
 class Agent:
   """Manages the conversation, tool execution, and context compaction loop."""
 
@@ -827,6 +842,7 @@ class Agent:
     # pictures read in this turn; shown while the endpoint takes them
     self.pictures: list[tuple[str, dict[str, Any]]] = []
     self.pictures_on = bool(px.PICTURES)
+    self.is_checker, self.mcp_text, self.checks = False, "", 0
     # whether calls go to the Responses API rather than Chat Completions
     self.responses = MODEL.lower().startswith(RESPONSES_MODELS)
     self.finish_margin = FINISH_MARGIN_SEC
@@ -837,7 +853,7 @@ class Agent:
     Returns:
       The final summary message produced by the agent.
     """
-    mcp = await self.connect_mcp()
+    mcp = self.mcp_text = await self.connect_mcp()
     left = self.session.time_left()
     # time kept for the final summary: FINISH_MARGIN_SEC, or a quarter of a
     # short task's time
@@ -864,6 +880,10 @@ class Agent:
     if self.pictures_on:
       self.messages[0]["content"] += px.PICTURE_TEXT
     await self.prepare()
+    return await self.loop()
+
+  async def loop(self) -> str:
+    """Calls the model and runs its tools until it gives its final answer."""
     # head: the text of an answer cut off at the output limit
     nudges, head = 0, ""
     while True:
@@ -1048,8 +1068,58 @@ class Agent:
         await self.session.log(f"input check failed: {exc}")
     await self.session.log(f"deliverables to check: {self.deliverables}")
 
+  async def check(self) -> str:
+    """One independent check of the finished package; the repair order or ''."""
+    result = await self.session.exec(
+        px.gate_script(self.deliverables, self.session.workdir), 60
+    )
+    files = (result.get("output") or "").split(
+        "### files written during the task", 1
+    )[-1]
+    checker = Agent(CheckSession(self.session))
+    checker.is_checker = True
+    checker.mcp, checker.tools = self.mcp, self.tools
+    checker.effort, checker.token_limit = self.effort, self.token_limit
+    checker.pictures_on, checker.finish_margin = self.pictures_on, self.finish_margin
+    checker.messages = [
+        {
+            "role": "system",
+            "content": px.CHECKER_SYSTEM.format(workdir=self.session.workdir)
+            + self.mcp_text
+            + (px.PICTURE_TEXT if self.pictures_on else ""),
+        },
+        {
+            "role": "user",
+            "content": px.CHECKER_TASK.format(
+                instruction=self.session.instruction,
+                files=clip(files.strip(), 8000) or "(none)",
+                message=clip(self.session.final_message or "", 20000),
+            ),
+        },
+    ]
+    report = px.check_report(await checker.loop())
+    if report is None:
+      # not a pass: ask once more in the same conversation
+      checker.messages.append({
+          "role": "user",
+          "content": "Answer now with the JSON report only, as described.",
+      })
+      report = px.check_report(await checker.loop())
+    if report is None:
+      await self.session.log("check: NO USABLE REPORT, the work was not checked")
+      return ""
+    checked, defects = report
+    await self.session.log(
+        f"check: {len(checked)} points checked, {len(defects)} defects"
+    )
+    if not defects:
+      return ""
+    return px.REPAIR.format(defects=json.dumps(defects[:10], indent=1))
+
   async def before_done(self) -> str:
     """Gate and review run when the model says it is done; feedback or ''."""
+    if self.is_checker:
+      return ""
     left = self.session.time_left()
     if left is not None and left < max(px.MIN_ROUND_SEC, self.finish_margin * 2):
       return ""
@@ -1081,6 +1151,10 @@ class Agent:
               " your summary. If a listed path is not actually required, say"
               " why in your summary."
           )
+      left = self.session.time_left()
+      if self.checks < px.CHECKER and (left is None or left > px.CHECK_MIN_SEC):
+        self.checks += 1
+        return await self.check()
       while px.VERIFY and self.verify_rounds < px.VERIFY and self.clean < len(px.LENSES):
         self.verify_rounds += 1
         lens = ""
@@ -1154,7 +1228,12 @@ class Agent:
         if not px.LENSES_ON:
           break
         self.clean += 1  # nothing found (or the reviewer call failed): next lens
-    except (taskbridge.TaskError, KeyError, ValueError) as exc:
+    except (
+        taskbridge.TaskError,
+        openai.OpenAIError,
+        KeyError,
+        ValueError,
+    ) as exc:
       await self.session.log(f"before_done failed: {exc}")
     return ""
 
