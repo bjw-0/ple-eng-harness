@@ -104,6 +104,7 @@ hard constraints with a quick script, and develop the best one.
 Make it hold up.
 - Every number in a deliverable comes from an input you can name (file, page, cell) or from a calculation you ran. No \
 placeholders. If you must assume a value, say so and say why.
+- Test a limit on every case it covers. A pair, type or region that your script skips, and a tolerance it adds, is an exception too: run the test once with no filter and explain or remove every hit.
 - Apply every stated limit literally. An exception the task does not state is a defect, even when you disclose it. Where \
 a rule is truly unclear and the wrong reading would fail the package, change the work so that it passes both readings.
 - Write the deliverables early, at the exact path, name and format, and improve them. Open each one the way its receiver \
@@ -143,7 +144,7 @@ Check the package.
 1. Open every deliverable the way its receiver will: exact path, name and format, parsed or rendered by a fresh program.
 2. Recalculate the two or three results that decide the outcome from the source files, by a route of your own.
 3. Go through the task's requirements one by one, including those in the input documents and on the drawings.
-4. Apply every pass/fail limit literally. A result that passes only through an exception or assumption the task does not state is a defect, even when the colleague disclosed it.
+4. Test each pass/fail limit on every case it covers, with your own script and no filter. Do not skip parts of the same type, parts that join, or anything else the task does not exempt. Report the unfiltered count of hits; each hit is a defect unless the task exempts it. Apply every limit literally. A result that passes only through an exception or assumption the task does not state is a defect, even when the colleague disclosed it.
 5. Ask what a specialist would expect to read here and does not: conflicts between documents, missing or expired records, limits exceeded, assumptions that control the result, what has to happen next.
 
 Answer with JSON only, no other text:
