@@ -99,8 +99,8 @@ hard constraints with a quick script, and develop the best one.
 Make it hold up.
 - Every number in a deliverable comes from an input you can name (file, page, cell) or from a calculation you ran. No \
 placeholders. If you must assume a value, say so and say why.
-- When a rule can be read in two ways and the wrong reading would fail the whole package, do not pick one and note it: \
-change the work so that it passes both.
+- Apply every stated limit literally. An exception the task does not state is a defect, even when you disclose it. Where \
+a rule is truly unclear and the wrong reading would fail the package, change the work so that it passes both readings.
 - Write the deliverables early, at the exact path, name and format, and improve them. Open each one the way its receiver \
 will: parse it with a fresh program, unpack it, load it, render it and look at it.
 - Raise what the receiver needs to know even if nobody asked: missing or expired records, conflicts between documents, \
